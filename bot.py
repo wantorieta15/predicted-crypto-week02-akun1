@@ -3,11 +3,15 @@
 
 Strategy
 --------
-Eleven Hyperliquid perps on predicted.gg (BTC, ETH, SOL, XRP, ZEC, NEAR,
-DOGE, ADA, LINK, AVAX, SUI), equal weight, gross exposure 1.5x equity.
-Each symbol's target is +1.5/11 of equity when its trailing 21-day return
-(from completed Kraken daily candles) is positive and -1.5/11 when it is
-negative: a pure long/short sign-of-momentum book, rebalanced daily.
+Ten Hyperliquid perps on predicted.gg (BTC, ETH, SOL, XRP, ZEC, NEAR,
+DOGE, HYPE, UNI, AAVE) — the venue's full perp list. The previous
+universe included ADA, LINK, AVAX and SUI, but those are spot-only on
+predicted.gg (orders came back ``unknown_symbol``), so only 7 of 11 legs
+ever filled and effective gross was ~0.96x instead of 1.5x. Equal weight,
+gross exposure 2.0x equity: each symbol's target is +2.0/10 = +20% of
+equity when its trailing 21-day return (from completed Kraken daily
+candles) is positive and -20% when it is negative: a pure long/short
+sign-of-momentum book, rebalanced daily.
 
 Safety rails
 ------------
@@ -39,7 +43,7 @@ from datetime import datetime, timezone
 # --------------------------------------------------------------------------
 
 SYMBOLS = ["BTC", "ETH", "SOL", "XRP", "ZEC", "NEAR",
-           "DOGE", "ADA", "LINK", "AVAX", "SUI"]
+           "DOGE", "HYPE", "UNI", "AAVE"]
 
 # Kraken spot pairs used only as the daily-close signal source.
 KRAKEN_PAIRS = {
@@ -50,13 +54,12 @@ KRAKEN_PAIRS = {
     "ZEC": "ZECUSD",
     "NEAR": "NEARUSD",
     "DOGE": "XDGUSD",
-    "ADA": "ADAUSD",
-    "LINK": "LINKUSD",
-    "AVAX": "AVAXUSD",
-    "SUI": "SUIUSD",
+    "HYPE": "HYPEUSD",
+    "UNI": "UNIUSD",
+    "AAVE": "AAVEUSD",
 }
 
-GROSS = 1.5                 # total gross exposure, multiple of equity
+GROSS = 2.0                 # total gross exposure, multiple of equity
 MOMENTUM_DAYS = 21          # trailing return window for the sign signal
 MAX_SLICE_FRAC = 0.006      # one order <= 0.6% of equity
 DRAWDOWN_LIMIT = 0.08       # flatten + halt at -8% from peak equity
@@ -418,7 +421,7 @@ def main(argv):
         log("guard check passed; no orders in guard mode")
         return 0
 
-    # rebalance: equal-weight sign-of-momentum targets at 1.5x gross
+    # rebalance: equal-weight sign-of-momentum targets at 2.0x gross
     signs = momentum_signs()
     per_symbol = GROSS * equity / len(SYMBOLS)
     targets = {perp_symbol(base): signs[base] * per_symbol for base in SYMBOLS}

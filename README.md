@@ -14,18 +14,25 @@ week, and only a positive score in the paid ranks earns.
 
 ## Strategy
 
-- **Universe (11):** BTC, ETH, SOL, XRP, ZEC, NEAR, DOGE, ADA, LINK, AVAX,
-  SUI — traded as `BTC-PERP.HYPERLIQUID`, `ETH-PERP.HYPERLIQUID`, … on
-  predicted.gg.
+- **Universe (10):** BTC, ETH, SOL, XRP, ZEC, NEAR, DOGE, HYPE, UNI, AAVE
+  — the venue's full perp list, traded as `BTC-PERP.HYPERLIQUID`,
+  `ETH-PERP.HYPERLIQUID`, … on predicted.gg. The first version also
+  included ADA, LINK, AVAX and SUI, but those four are **spot-only** on
+  predicted.gg (perp orders return `unknown_symbol`), so only 7 of 11
+  legs ever filled and effective gross was ~0.96x instead of 1.5x. They
+  are replaced by HYPE, UNI and AAVE, which do have perps on the venue.
 - **Signal:** sign of the trailing **21-day return** from completed Kraken
   daily candles (pairs `XBTUSD`, `ETHUSD`, `SOLUSD`, `XRPUSD`, `ZECUSD`,
-  `NEARUSD`, `XDGUSD`, `ADAUSD`, `LINKUSD`, `AVAXUSD`, `SUIUSD`). Positive
+  `NEARUSD`, `XDGUSD`, `HYPEUSD`, `UNIUSD`, `AAVEUSD`). Positive
   21-day return → long, negative → short. No magnitude weighting, no
   threshold: the sign is the whole signal.
-- **Sizing:** equal weight at **1.5x gross** — each symbol targets
-  ±1.5/11 ≈ ±13.6% of equity. Longs and shorts hedge each other whenever
+- **Sizing:** equal weight at **2.0x gross** — each symbol targets
+  ±2.0/10 = ±20% of equity. Longs and shorts hedge each other whenever
   momentum signs disagree, so net exposure floats with trend breadth while
-  gross stays fixed.
+  gross stays fixed. Gross was raised from 1.5x because the book ranked
+  far below the pay line: in a one-week race scored by rank, the right
+  tail decides, and 2.0x fattens that tail (see Measurement) while the
+  −8% drawdown guard truncates the left tail.
 - **Rebalance:** daily, toward the sign targets.
 - **Order slicing:** every order is at most **0.6% of equity**, tagged
   `mf1.<RACE_COMMIT8>.<seq>`. The sequence counter is persisted in
@@ -39,21 +46,26 @@ week, and only a positive score in the paid ranks earns.
 
 ## Measurement
 
-Kraken daily closes, **721 days**, every rolling **7-day** window, daily
-rebalanced sign-of-21-day-momentum, scored as MPPM (γ=10) over the window.
-Reproduce with `python3 backtest.py`.
+Kraken daily closes over the window common to all ten symbols — bounded
+by HYPE's Kraken history (~334 days), leaving **306 rolling 7-day**
+windows — daily rebalanced sign-of-21-day-momentum, scored as MPPM (γ=10)
+over the window. Reproduce with `python3 backtest.py`.
 
-| Book | Median MPPM | p90 MPPM | P(MPPM > 0) | P(MPPM > 2) |
-| --- | ---: | ---: | ---: | ---: |
-| **Sign-21, gross 1.5x (this bot)** | **−1.87** | **4.94** | **34.3%** | **22.1%** |
-| Sign-21, gross 1.0x equal weight | — | — | — | 17.6% |
+| Book | Median MPPM | p90 MPPM | P(MPPM > 0) | P(MPPM > 1) | P(MPPM > 2) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| **10 perps, gross 2.0x (this bot)** | **−0.52** | **+1.23** | **37.6%** | **15.7%** | **3.9%** |
+| 10 perps, gross 1.5x | −0.22 | +1.15 | 42.8% | 12.4% | 1.6% |
+| Old book as filled (7 symbols, gross 0.955x) | −0.11 | +0.99 | 45.1% | 9.5% | 0.3% |
 
-Read honestly: the median week loses. This is a right-tail book — in a
-one-week race scored by rank, what matters is the chance of a top score,
-and lifting gross from 1.0x to 1.5x raises P(MPPM > 2) from 17.6% to
-22.1% while the −8% drawdown guard truncates the left tail the extra
-gross creates. Fees, funding and slippage are excluded from the
-measurement; order slicing at 0.6% of equity keeps paper fills small.
+Read honestly: the median week loses at every gross level. This is a
+right-tail book — in a one-week race scored by rank, with the book far
+below the pay line, what matters is the chance of a top score, not the
+median. Raising gross to 2.0x on the full 10-perp universe lifts
+P(MPPM > 1) from 9.5% (old book as filled) to 15.7% and P(MPPM > 2) from
+0.3% to 3.9%, at the cost of a worse median (−0.52 vs −0.11); the −8%
+drawdown guard truncates the left tail the extra gross creates. Fees,
+funding and slippage are excluded from the measurement; order slicing at
+0.6% of equity keeps paper fills small.
 
 ## Running
 
@@ -75,6 +87,6 @@ DRY_RUN=1 MODE=rebalance python3 bot.py  # print planned orders, send nothing
 ## Files
 
 - `bot.py` — the live bot (signal, sizing, slicing, guard, tagging).
-- `backtest.py` — Kraken 721-day rolling-7d MPPM measurement.
+- `backtest.py` — Kraken HYPE-bounded rolling-7d MPPM measurement.
 - `main.py` — sandbox entry point (`entry.txt` + `PREDICTED.json`).
 - `PREDICTED.json` — race binding for predicted-crypto-week-02.
