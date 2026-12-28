@@ -3,15 +3,17 @@
 
 Strategy
 --------
-Ten Hyperliquid perps on predicted.gg (BTC, ETH, SOL, XRP, ZEC, NEAR,
-DOGE, HYPE, UNI, AAVE) — the venue's full perp list. The previous
-universe included ADA, LINK, AVAX and SUI, but those are spot-only on
-predicted.gg (orders came back ``unknown_symbol``), so only 7 of 11 legs
-ever filled and effective gross was ~0.96x instead of 1.5x. Equal weight,
-gross exposure 2.0x equity: each symbol's target is +2.0/10 = +20% of
-equity when its trailing 21-day return (from completed Kraken daily
-candles) is positive and -20% when it is negative: a pure long/short
-sign-of-momentum book, rebalanced daily.
+Nine Hyperliquid perps on predicted.gg (BTC, ETH, SOL, XRP, ZEC, NEAR,
+DOGE, HYPE, AAVE). UNI is excluded: UNI-PERP.HYPERLIQUID appears in
+``/v1/assets``, but a live order on 29 Dec was rejected with HTTP 422
+``close_only`` ("off the venue's list"), while the other nine perps
+filled in full. ADA, LINK, AVAX and SUI are spot-only on predicted.gg
+(orders came back ``unknown_symbol``), so in the earlier universe only
+7 of 11 legs ever filled and effective gross was ~0.96x instead of 1.5x.
+Equal weight, gross exposure 2.0x equity: each symbol's target is
++2.0/9 = +22.2% of equity when its trailing 21-day return (from
+completed Kraken daily candles) is positive and -22.2% when it is
+negative: a pure long/short sign-of-momentum book, rebalanced daily.
 
 Safety rails
 ------------
@@ -43,7 +45,7 @@ from datetime import datetime, timezone
 # --------------------------------------------------------------------------
 
 SYMBOLS = ["BTC", "ETH", "SOL", "XRP", "ZEC", "NEAR",
-           "DOGE", "HYPE", "UNI", "AAVE"]
+           "DOGE", "HYPE", "AAVE"]
 
 # Kraken spot pairs used only as the daily-close signal source.
 KRAKEN_PAIRS = {
@@ -55,7 +57,6 @@ KRAKEN_PAIRS = {
     "NEAR": "NEARUSD",
     "DOGE": "XDGUSD",
     "HYPE": "HYPEUSD",
-    "UNI": "UNIUSD",
     "AAVE": "AAVEUSD",
 }
 

@@ -3,10 +3,13 @@
 
 Method
 ------
-* Universe: the venue's ten perps — BTC ETH SOL XRP ZEC NEAR DOGE HYPE
-  UNI AAVE (Kraken spot pairs XBTUSD, ETHUSD, SOLUSD, XRPUSD, ZECUSD,
-  NEARUSD, XDGUSD, HYPEUSD, UNIUSD, AAVEUSD), daily closes. ADA, LINK,
-  AVAX and SUI are spot-only on predicted.gg, so they are gone. The
+* Universe: the venue's nine tradable perps — BTC ETH SOL XRP ZEC NEAR
+  DOGE HYPE AAVE (Kraken spot pairs XBTUSD, ETHUSD, SOLUSD, XRPUSD,
+  ZECUSD, NEARUSD, XDGUSD, HYPEUSD, AAVEUSD), daily closes. UNI is
+  excluded: UNI-PERP.HYPERLIQUID appears in ``/v1/assets``, but a live
+  order on 29 Dec was rejected with HTTP 422 ``close_only`` ("off the
+  venue's list"), while the other nine perps filled in full. ADA, LINK,
+  AVAX and SUI are spot-only on predicted.gg, so they are gone too. The
   common window is bounded by HYPE's Kraken history (~334 completed
   days), which leaves ~306 rolling 7-day windows.
 * Every rolling 7-day window: each day the book holds equal weight at the
@@ -35,7 +38,7 @@ from datetime import datetime, timezone
 PAIRS = {
     "BTC": "XBTUSD", "ETH": "ETHUSD", "SOL": "SOLUSD", "XRP": "XRPUSD",
     "ZEC": "ZECUSD", "NEAR": "NEARUSD", "DOGE": "XDGUSD", "HYPE": "HYPEUSD",
-    "UNI": "UNIUSD", "AAVE": "AAVEUSD",
+    "AAVE": "AAVEUSD",
 }
 DAYS = 721
 WINDOW = 7
