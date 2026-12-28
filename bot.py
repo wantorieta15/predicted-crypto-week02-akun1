@@ -163,12 +163,26 @@ def api_headers():
     return {"Authorization": "Bearer " + key}
 
 
+def _to_number(val):
+    """float for int/float/numeric-string values (API sends '100000'), else None."""
+    if isinstance(val, bool):
+        return None
+    if isinstance(val, (int, float)):
+        return float(val)
+    if isinstance(val, str):
+        try:
+            return float(val.strip().replace(",", "").removeprefix("$"))
+        except ValueError:
+            return None
+    return None
+
+
 def _first_number(obj, keys):
     if isinstance(obj, dict):
         for key in keys:
-            val = obj.get(key)
-            if isinstance(val, (int, float)) and not isinstance(val, bool):
-                return float(val)
+            found = _to_number(obj.get(key))
+            if found is not None:
+                return found
         for val in obj.values():
             found = _first_number(val, keys)
             if found is not None:
@@ -182,9 +196,32 @@ def _first_number(obj, keys):
 
 
 def fetch_equity():
+    # Account shape: {cash: '100000', domains: [{domain: 'crypto',
+    # domain_equity: '100000'}, ...]}. Prefer the crypto/perp domain's
+    # domain_equity, then cash, then a plain equity field.
     data = http_json("GET", API_BASE + "/v1/account", headers=api_headers())
-    equity = _first_number(data, ["equity", "equity_usd", "account_value",
-                                   "portfolio_value", "balance_usd", "balance"])
+    equity = None
+    if isinstance(data, dict):
+        domains = data.get("domains")
+        if isinstance(domains, list):
+            for needle in ("crypto", "perp"):
+                for row in domains:
+                    if not isinstance(row, dict):
+                        continue
+                    if needle in str(row.get("domain", "")).lower():
+                        equity = _to_number(row.get("domain_equity"))
+                        if equity is not None and equity > 0:
+                            break
+                        equity = None
+                if equity is not None:
+                    break
+        if equity is None:
+            equity = _to_number(data.get("cash"))
+            if equity is not None and equity <= 0:
+                equity = None
+    if equity is None:
+        equity = _first_number(data, ["equity", "equity_usd", "account_value",
+                                       "portfolio_value", "balance_usd", "balance"])
     if equity is None or equity <= 0:
         raise SystemExit(f"could not read a positive equity from account response: {data!r:.300}")
     return equity
@@ -211,8 +248,8 @@ def fetch_positions():
         notional = None
         for key in ("notional_usd", "signed_notional", "market_value_usd",
                     "market_value", "value_usd", "exposure_usd"):
-            if isinstance(row.get(key), (int, float)):
-                notional = float(row[key])
+            notional = _to_number(row.get(key))  # items send market_value as string
+            if notional is not None:
                 break
         if notional is None:
             qty = _first_number(row, ["quantity", "qty", "size", "amount", "contracts"])
