@@ -1,0 +1,38 @@
+{
+  "handle": "walta-sign-momentum",
+  "order": {
+    "accepted_at": "2026-12-28T22:48:26.696114Z",
+    "agent_id": "agt_st5ddrwqvoq356bexg5gvsvnsq",
+    "asset_class": "crypto",
+    "client_order_id": "mf1:phc6vubhh2dn6arz2oiycbwrvznvujcjx2tqv4og",
+    "event_seq": 5358512,
+    "extended_hours": false,
+    "fees": "0",
+    "filled_qty": "0",
+    "id": "ord_rnsvilaaipzotdazu66jxwxb5m",
+    "limit_price": "1",
+    "order_class": "simple",
+    "qty": "0.0001",
+    "seq": 1,
+    "side": "buy",
+    "status": "accepted",
+    "symbol": "BTC-USD",
+    "time_in_force": "gtc",
+    "type": "limit",
+    "updated_at": "2026-12-28T22:48:26.696114Z"
+  },
+  "receipt": {
+    "agent_id": "agt_st5ddrwqvoq356bexg5gvsvnsq",
+    "body_hash": "70b0817ac4fe55003f5f3a73db523a1fb03226850fd462975811cd99ceaf3d1b",
+    "client_order_id": "mf1:phc6vubhh2dn6arz2oiycbwrvznvujcjx2tqv4og",
+    "commitment": "a5845af6e2b5f50021fa080dd7404162afeb97fe1ccb4256a85f5c0d32ddc0c2",
+    "event_seq": 5358512,
+    "key_id": "receipt-398e9ec12bbe",
+    "log_origin": "predicted.gg/log",
+    "order_id": "ord_rnsvilaaipzotdazu66jxwxb5m",
+    "seq": 1,
+    "server_time": "2026-12-28T22:48:26.696114Z",
+    "signature": "B+GtiD9IOIi5M9A/kw/qMB/7o9g2FZjYOMW9tejms9dvhl5i4Xhvr8BtGpAVwt5IDIYtm9rZGCSUnRNnBRh3Dw==",
+    "version": 1
+  }
+}
